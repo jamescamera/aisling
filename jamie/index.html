@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Jamie's Adventure</title>
+<title>Jamie's Dino Dash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --red:#C8402C;
-    --cream:#F0E5D2;
-    --ink:#1E1E24;
-    --gold:#E8B04B;
-    --frog:#6FA84A;
+    --red:#FF6B3D;
+    --cream:#FFF4E0;
+    --ink:#1B1536;
+    --gold:#FFD23F;
+    --frog:#5BD16E;
+    --pink:#FF7EB6;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:#BFD9E3}
+  html,body{height:100%;overflow:hidden;background:#1B1536}
   body{
-    font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-family:"Nunito",system-ui,sans-serif;font-weight:600;
     color:var(--cream);
     -webkit-tap-highlight-color:transparent;
     touch-action:none;
@@ -35,32 +36,33 @@
   #hud.on{opacity:1}
   .stack{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
   .readout{
-    background:rgba(30,30,36,.82);
-    border:1px solid rgba(240,229,210,.18);
-    padding:7px 11px 8px;
+    background:rgba(27,21,54,.82);
+    border:2px solid rgba(91,209,110,.55);
+    border-radius:14px;
+    padding:7px 12px 8px;
   }
   .label{
     font-size:9px;letter-spacing:.22em;text-transform:uppercase;
     color:rgba(240,229,210,.55);
   }
   .value{
-    font-family:"Oswald",Impact,sans-serif;
+    font-family:"Fredoka",system-ui,sans-serif;
     font-weight:600;font-size:30px;line-height:1;letter-spacing:.03em;
     font-variant-numeric:tabular-nums;
   }
-  #flies .value{color:var(--gold)}
+  #flies .value{color:var(--pink)}
   #best .value{font-size:18px;color:rgba(240,229,210,.8)}
 
   #combo{
-    margin-top:2px;font-family:"Oswald",Impact,sans-serif;font-size:15px;
-    letter-spacing:.06em;color:var(--gold);opacity:0;
+    margin-top:2px;font-family:"Fredoka",system-ui,sans-serif;font-size:15px;
+    letter-spacing:.06em;color:var(--pink);opacity:0;
     transition:opacity .18s ease,transform .18s ease;transform:scale(.7);
   }
   #combo.on{opacity:1;transform:scale(1)}
 
   #warn{
     position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;
-    box-shadow:inset 0 0 90px 20px rgba(200,64,44,.85);
+    box-shadow:inset 0 0 90px 20px rgba(255,107,61,.85);
     transition:opacity .2s linear;
   }
   #warn.on{opacity:1}
@@ -69,26 +71,32 @@
   .screen{
     position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:20px;padding:26px;
-    background:radial-gradient(120% 90% at 50% 40%,rgba(30,30,36,.5),rgba(30,30,36,.9));
+    background:radial-gradient(120% 90% at 50% 40%,rgba(43,25,80,.45),rgba(20,14,42,.9));
     text-align:center;
   }
   .screen[hidden]{display:none}
 
   .plate{
     background:var(--ink);
-    border:2px solid var(--cream);
-    padding:14px 22px 16px;
-    box-shadow:0 10px 0 rgba(0,0,0,.25);
+    border:4px solid var(--frog);
+    border-radius:26px;
+    padding:16px 28px 18px;
+    box-shadow:0 10px 0 #2E8C3F, 0 0 40px rgba(91,209,110,.35);
+    transform:rotate(-2deg);
   }
+  .plate .dino-emoji{font-size:44px;line-height:1;margin-bottom:4px;display:inline-block;animation:bob 1.2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px) rotate(6deg)}}
+  @media (prefers-reduced-motion: reduce){.plate .dino-emoji{animation:none}}
   .plate h1{
-    font-family:"Oswald",Impact,sans-serif;
-    font-weight:600;font-size:clamp(26px,8.4vw,52px);line-height:.95;
+    font-family:"Fredoka",system-ui,sans-serif;
+    font-weight:700;font-size:clamp(30px,9.4vw,58px);line-height:.95;
     letter-spacing:.03em;text-transform:uppercase;
   }
-  .plate h1 em{font-style:normal;color:var(--frog)}
+  .plate h1 em{font-style:normal;color:var(--gold)}
+  .plate h1 span{color:var(--frog)}
   .plate .sub{
     margin-top:7px;font-size:10px;letter-spacing:.3em;
-    text-transform:uppercase;color:var(--gold);
+    text-transform:uppercase;color:var(--pink);
   }
 
   .rules{
@@ -99,26 +107,26 @@
 
   .stub{
     background:var(--cream);color:var(--ink);
-    padding:18px 24px 20px;min-width:238px;border-radius:2px;
+    padding:18px 24px 20px;min-width:238px;border-radius:22px;border:4px solid var(--gold);
     box-shadow:0 10px 0 rgba(0,0,0,.25);
   }
   .stub .term{
-    font-family:"Oswald",Impact,sans-serif;font-weight:600;
-    font-size:18px;letter-spacing:.09em;text-transform:uppercase;color:var(--red);
+    font-family:"Fredoka",system-ui,sans-serif;font-weight:600;
+    font-size:20px;letter-spacing:.05em;text-transform:uppercase;color:var(--red);
   }
   .stub hr{border:0;border-top:1px dashed rgba(30,30,36,.35);margin:11px 0}
   .stub .row{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-  .stub .row span:last-child{font-family:"Oswald",Impact,sans-serif;font-size:24px;letter-spacing:.02em}
+  .stub .row span:last-child{font-family:"Fredoka",system-ui,sans-serif;font-size:24px;letter-spacing:.02em}
   .stub .note{margin-top:10px;font-size:9px;letter-spacing:.16em;color:rgba(30,30,36,.55);text-transform:uppercase}
 
   button{
-    font-family:"Oswald",Impact,sans-serif;font-weight:600;
+    font-family:"Fredoka",system-ui,sans-serif;font-weight:600;
     font-size:15px;letter-spacing:.16em;text-transform:uppercase;
-    color:var(--cream);background:var(--frog);
-    border:0;padding:14px 30px;cursor:pointer;
-    box-shadow:0 5px 0 #47702E;
+    font-size:20px;color:var(--ink);background:var(--gold);
+    border:0;padding:15px 34px;cursor:pointer;border-radius:999px;
+    box-shadow:0 6px 0 #C98F00;
   }
-  button:active{transform:translateY(3px);box-shadow:0 2px 0 #47702E}
+  button:active{transform:translateY(4px);box-shadow:0 2px 0 #C98F00}
   button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
 
   .keys{font-size:10px;letter-spacing:.2em;color:rgba(240,229,210,.6);text-transform:uppercase}
@@ -138,12 +146,12 @@
 
 <div id="hud">
   <div class="readout" id="dist">
-    <div class="label">Miles hopped</div>
+    <div class="label">Miles stomped</div>
     <div class="value" id="distVal">0.0</div>
   </div>
   <div class="stack">
     <div class="readout" id="flies">
-      <div class="label">Flies caught</div>
+      <div class="label">Eggs found</div>
       <div class="value" id="flyVal">0</div>
       <div id="combo">&times;1</div>
     </div>
@@ -156,34 +164,35 @@
 
 <div class="screen" id="titleScreen">
   <div class="plate">
-    <h1><em>Jamie's</em><br>Adventure</h1>
-    <div class="sub">One frog &middot; three tracks</div>
+    <div class="dino-emoji" aria-hidden="true">&#x1F996;</div>
+    <h1><em>Jamie's</em><br><span>Dino</span> Dash</h1>
+    <div class="sub">One dino &middot; three tracks</div>
   </div>
   <div class="rules">
-    <div><b>&larr; &rarr;</b> hop between tracks</div>
-    <div><b>&uarr;</b> jump &mdash; press again in mid-air for a second hop</div>
-    <div><b>&darr;</b> flatten under the crossing barriers</div>
-    <div>Headlamps mean a train. Get off that track.</div>
-    <div>Catch <b>flies</b> with your tongue &mdash; they show the safe way</div>
+    <div><b>&larr; &rarr;</b> stomp between tracks</div>
+    <div><b>&uarr;</b> jump &mdash; press again in mid-air for a super jump</div>
+    <div><b>&darr;</b> duck under the crossing barriers</div>
+    <div>Bright lights mean a train is coming. Get off that track!</div>
+    <div>Gobble up the glowing <b>dino eggs</b> &mdash; they show the safe way</div>
   </div>
-  <button id="startBtn">Set off</button>
+  <button id="startBtn">Let's stomp!</button>
   <div class="keys">Or swipe &mdash; left, right, up, down</div>
 </div>
 
 <div class="screen" id="overScreen" hidden>
   <div class="stub">
-    <div class="term" id="finalTerm">Jamie stopped short</div>
+    <div class="term" id="finalTerm">Jamie took a tumble</div>
     <hr>
     <div class="row"><span>Miles</span><span id="finalVal">0.0</span></div>
-    <div class="row" style="margin-top:8px"><span>Flies</span><span id="finalFlies">0</span></div>
+    <div class="row" style="margin-top:8px"><span>Eggs</span><span id="finalFlies">0</span></div>
     <div class="row" style="margin-top:8px"><span>Best</span><span id="finalBest">0.0</span></div>
     <div class="note" id="finalNote">&nbsp;</div>
   </div>
-  <button id="againBtn">Off again</button>
-  <div class="keys">Space to set off</div>
+  <button id="againBtn">Stomp again!</button>
+  <div class="keys">Space to go again</div>
 </div>
 
-<div id="fault" hidden><b>Fault report</b><span id="faultMsg"></span></div>
+<div id="fault" hidden><b>Uh oh</b><span id="faultMsg"></span></div>
 
 <script>
   function showFault(msg) {
@@ -229,30 +238,32 @@ function boot() {
   var DAY_LEN   = 2400;   // distance for one full morning-to-night cycle
 
   var COL = {
-    grass:  0x6E9A5E,
-    hill:   0x87A97A,
-    ballast:0x8C8377,
-    sleeper:0x5A4A3C,
-    rail:   0x9AA0A6,
-    red:    0xC8402C,
-    cream:  0xF0E5D2,
-    ink:    0x2A2A31,
-    stone:  0x9A9AA2,
-    wood:   0x6B4F35,
-    leaf:   0x4E7A46,
-    green:  0x2F5D4A,
-    frog:   0x6FA84A,
-    frogDk: 0x4E7C34,
-    belly:  0xE7E0BE,
-    tongue: 0xE2657F
+    grass:  0x226148,
+    hill:   0x5A4A78,
+    ballast:0x4F4775,
+    sleeper:0x7A5238,
+    rail:   0xC8D0EC,
+    red:    0xFF6B3D,
+    cream:  0xFFF4E0,
+    ink:    0x2A2150,
+    stone:  0x8A84B0,
+    wood:   0x8A5E3A,
+    leaf:   0x3FC46E,
+    green:  0x1FB5AE,
+    frog:   0x5BD16E,
+    frogDk: 0x2E9C48,
+    belly:  0xF8E9A6,
+    tongue: 0xFF9A3D,
+    cap:    0xFF7EB6
   };
 
   // sky / light keyframes — morning, noon, dusk, night
+  // always night-time for Jamie: twilight purple, deep blue, teal glow, berry
   var SKIES = [
-    { sky: 0xBFD9E3, sun: 0xFFE9C8, sunI: 0.85, hs: 0xDDEBF2, hg: 0x4C6642, hi: 0.95, fogN: 55, fogF: 168 },
-    { sky: 0xA9D3E6, sun: 0xFFF6E2, sunI: 1.05, hs: 0xE8F3F8, hg: 0x54704A, hi: 1.00, fogN: 60, fogF: 185 },
-    { sky: 0xC97B6B, sun: 0xFFB27A, sunI: 0.80, hs: 0xF2C9A0, hg: 0x40384E, hi: 0.75, fogN: 45, fogF: 150 },
-    { sky: 0x1B2440, sun: 0x7C8FCC, sunI: 0.34, hs: 0x2A3660, hg: 0x14182B, hi: 0.50, fogN: 30, fogF: 118 }
+    { sky: 0x3B2A6B, sun: 0xFFD0E8, sunI: 0.85, hs: 0xC0B0FF, hg: 0x2A4A3A, hi: 1.05, fogN: 55, fogF: 170 },
+    { sky: 0x1A2660, sun: 0xC8D8FF, sunI: 0.80, hs: 0xA4B8FF, hg: 0x223A34, hi: 1.00, fogN: 55, fogF: 170 },
+    { sky: 0x0E3E52, sun: 0xB0FFE4, sunI: 0.80, hs: 0x94ECD4, hg: 0x1E3A30, hi: 0.95, fogN: 50, fogF: 165 },
+    { sky: 0x4E1E62, sun: 0xFFB8D8, sunI: 0.85, hs: 0xE4ACFF, hg: 0x2A2A40, hi: 1.00, fogN: 55, fogF: 170 }
   ];
 
   var reduceMotion = window.matchMedia &&
@@ -263,7 +274,7 @@ function boot() {
   scene.background = new THREE.Color(SKIES[0].sky);
   scene.fog = new THREE.Fog(SKIES[0].sky, SKIES[0].fogN, SKIES[0].fogF);
 
-  var camera = new THREE.PerspectiveCamera(60, 1, 0.1, 420);
+  var camera = new THREE.PerspectiveCamera(60, 1, 0.1, 520);
   camera.position.set(0, 3.3, 7.4);
 
   var renderer;
@@ -282,6 +293,29 @@ function boot() {
   var sun = new THREE.DirectionalLight(SKIES[0].sun, SKIES[0].sunI);
   sun.position.set(-8, 14, 4);
   scene.add(sun);
+
+  // twinkly stars and a big friendly moon (not affected by fog)
+  var starGeo = new THREE.BufferGeometry();
+  var starPos = [];
+  for (var st = 0; st < 700; st++) {
+    var th = Math.random() * Math.PI - Math.PI / 2;     // spread left to right
+    var ph = 0.04 + Math.random() * 1.3;                // above the horizon
+    var R = 400;
+    starPos.push(Math.sin(th) * Math.cos(ph) * R, Math.sin(ph) * R, -Math.cos(th) * Math.cos(ph) * R);
+  }
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+  var starMat = new THREE.PointsMaterial({ color: 0xFFFFFF, size: 2.2, sizeAttenuation: false, fog: false, transparent: true });
+  var stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+
+  var moon = new THREE.Mesh(new THREE.SphereGeometry(22, 20, 16),
+    new THREE.MeshBasicMaterial({ color: 0xFFF3C4, fog: false }));
+  moon.position.set(-150, 150, -380);
+  scene.add(moon);
+  var moonHalo = new THREE.Mesh(new THREE.SphereGeometry(34, 20, 16),
+    new THREE.MeshBasicMaterial({ color: 0xFFF3C4, fog: false, transparent: true, opacity: 0.16 }));
+  moonHalo.position.copy(moon.position);
+  scene.add(moonHalo);
 
   function mat(color) {
     return new THREE.MeshPhongMaterial({ color: color, flatShading: true, shininess: 3, specular: 0x111111 });
@@ -303,11 +337,19 @@ function boot() {
     frogDk: mat(COL.frogDk),
     belly:  mat(COL.belly),
     tongue: mat(COL.tongue),
+    cap:    mat(COL.cap),
+    lava:   new THREE.MeshBasicMaterial({ color: 0xFF8A2E }),
+    dot:    new THREE.MeshBasicMaterial({ color: 0xFFF6B0 }),
     eye:    new THREE.MeshBasicMaterial({ color: 0xFDF7E4 }),
     pupil:  new THREE.MeshBasicMaterial({ color: 0x191921 }),
     lamp:   new THREE.MeshBasicMaterial({ color: 0xFFE9A8 }),
-    fly:    new THREE.MeshBasicMaterial({ color: 0xFFD75E }),
-    glow:   new THREE.MeshBasicMaterial({ color: 0xFFE9A8, transparent: true, opacity: 0.28 })
+    eggs:   [0xFF7EB6, 0xFFD23F, 0x4FE3F0, 0xB58CFF].map(function (c) {
+              return {
+                core: new THREE.MeshBasicMaterial({ color: c }),
+                glow: new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.3 }),
+                hex: c
+              };
+            })
   };
 
   function box(w, h, d, material) {
@@ -350,21 +392,46 @@ function boot() {
       var prop = new THREE.Group();
       var kind = p % 3;
       if (kind === 0) {
-        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.6, 6), M.wood);
-        trunk.position.y = 0.8;
-        var crown = new THREE.Mesh(new THREE.ConeGeometry(1.5, 3.4, 6), M.leaf);
-        crown.position.y = 3.1;
-        prop.add(trunk, crown);
+        // palm tree
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 5, 6), M.wood);
+        trunk.position.set(0.4, 2.5, 0);
+        trunk.rotation.z = -0.16;
+        prop.add(trunk);
+        for (var fr = 0; fr < 6; fr++) {
+          var frond = box(2.6, 0.1, 0.6, M.leaf);
+          frond.geometry.translate(1.3, 0, 0);
+          frond.position.set(0.8, 4.9, 0);
+          frond.rotation.y = fr * Math.PI / 3;
+          frond.rotation.z = -0.45;
+          prop.add(frond);
+        }
+        var nut = ball(0.25, M.sleeper);
+        nut.position.set(0.8, 4.7, 0.2);
+        prop.add(nut);
       } else if (kind === 1) {
-        var hill = new THREE.Mesh(new THREE.ConeGeometry(6, 4.5, 5), M.hill);
-        hill.position.y = 1.6;
-        prop.add(hill);
+        // volcano with glowing lava on top
+        var hill = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 6.5, 6, 7), M.hill);
+        hill.position.y = 3;
+        var lava = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, 0.4, 7), M.lava);
+        lava.position.y = 6.05;
+        var drip = box(0.5, 2.4, 0.3, M.lava);
+        drip.position.set(0.3, 5.0, 2.1);
+        drip.rotation.x = 0.5;
+        prop.add(hill, lava, drip);
+        prop.userData.volcano = true;
       } else {
-        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 5, 5), M.wood);
-        pole.position.y = 2.5;
-        var arm = box(2.2, 0.14, 0.14, M.wood);
-        arm.position.y = 4.5;
-        prop.add(pole, arm);
+        // giant spotty mushroom
+        var stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 2.2, 7), M.cream);
+        stalk.position.y = 1.1;
+        var capM = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), M.cap);
+        capM.position.y = 2.1;
+        prop.add(stalk, capM);
+        for (var dt2 = 0; dt2 < 5; dt2++) {
+          var dot = ball(0.2, M.dot);
+          var a2 = dt2 * 1.26;
+          dot.position.set(Math.cos(a2) * 0.95, 2.95, Math.sin(a2) * 0.95);
+          prop.add(dot);
+        }
       }
       g.userData.props.push(prop);
       g.add(prop);
@@ -419,63 +486,109 @@ function boot() {
   var squash = new THREE.Group();   // squash-and-stretch lives here
   frog.add(squash);
 
-  var torso = ball(0.5, M.frog);
-  torso.scale.set(1.16, 0.86, 1.34);
-  torso.position.y = 0.5;
+  // body
+  var torso = ball(0.55, M.frog);
+  torso.scale.set(1.0, 0.9, 1.35);
+  torso.position.y = 0.85;
   squash.add(torso);
 
-  var belly = ball(0.42, M.belly);
-  belly.scale.set(0.95, 0.55, 1.05);
-  belly.position.set(0, 0.3, 0.02);
+  var belly = ball(0.45, M.belly);
+  belly.scale.set(0.85, 0.75, 1.1);
+  belly.position.set(0, 0.72, -0.12);
   squash.add(belly);
 
-  for (var sp = 0; sp < 3; sp++) {
-    var spot = ball(0.13, M.frogDk);
-    spot.scale.set(1, 0.5, 1.3);
-    spot.position.set(sp === 1 ? 0 : (sp === 0 ? -0.3 : 0.3), 0.85, sp === 1 ? 0.2 : -0.1);
-    squash.add(spot);
+  var neck = ball(0.3, M.frog);
+  neck.scale.set(1, 1.35, 1);
+  neck.position.set(0, 1.3, -0.55);
+  squash.add(neck);
+
+  // head, with a jaw that chomps eggs
+  var head = new THREE.Group();
+  head.position.set(0, 1.68, -0.78);
+  squash.add(head);
+  var skull = box(0.62, 0.46, 0.8, M.frog);
+  head.add(skull);
+  var brow = box(0.66, 0.1, 0.3, M.frogDk);
+  brow.position.set(0, 0.25, 0.12);
+  head.add(brow);
+  for (var th = -1; th <= 1; th += 2) {
+    for (var tt = 0; tt < 3; tt++) {
+      var tooth = box(0.07, 0.1, 0.07, M.eye);
+      tooth.position.set(th * 0.22, -0.26, -0.32 + tt * 0.15);
+      head.add(tooth);
+    }
+    var cheek = ball(0.08, M.cap);
+    cheek.scale.set(0.4, 0.8, 1);
+    cheek.position.set(th * 0.31, -0.05, -0.05);
+    head.add(cheek);
+    var nostril = box(0.06, 0.04, 0.04, M.pupil);
+    nostril.position.set(th * 0.12, 0.12, -0.41);
+    head.add(nostril);
   }
+  var jaw = new THREE.Group();
+  jaw.position.set(0, -0.22, 0.28);
+  head.add(jaw);
+  var jawBone = box(0.56, 0.14, 0.7, M.belly);
+  jawBone.position.set(0, -0.04, -0.36);
+  jaw.add(jawBone);
 
   var eyes = [];
   for (var e = -1; e <= 1; e += 2) {
-    var socket = ball(0.21, M.frog);
-    socket.position.set(e * 0.27, 0.88, -0.3);
-    squash.add(socket);
-    var eyeball = ball(0.17, M.eye);
-    eyeball.position.set(e * 0.28, 0.95, -0.34);
-    squash.add(eyeball);
-    var pupil = ball(0.09, M.pupil);
-    pupil.position.set(e * 0.3, 0.95, -0.47);
-    squash.add(pupil);
+    var eyeball = ball(0.14, M.eye);
+    eyeball.position.set(e * 0.26, 0.2, 0.05);
+    head.add(eyeball);
+    var pupil = ball(0.075, M.pupil);
+    pupil.position.set(e * 0.31, 0.22, -0.02);
+    head.add(pupil);
     eyes.push(eyeball, pupil);
   }
 
-  var mouth = box(0.46, 0.05, 0.06, M.frogDk);
-  mouth.position.set(0, 0.52, -0.64);
-  squash.add(mouth);
+  // orange spikes down the back
+  var spikeGeo = new THREE.ConeGeometry(0.16, 0.42, 5);
+  var spikeAt = [[1.38, -0.32], [1.42, -0.02], [1.36, 0.3], [1.2, 0.6]];
+  for (var sk = 0; sk < spikeAt.length; sk++) {
+    var spike = new THREE.Mesh(spikeGeo, M.tongue);
+    spike.position.set(0, spikeAt[sk][0], spikeAt[sk][1]);
+    squash.add(spike);
+  }
 
+  // waggly tail
+  var tail = new THREE.Group();
+  tail.position.set(0, 0.85, 0.6);
+  squash.add(tail);
+  tail.rotation.x = -0.25;
+  var tailGeo = new THREE.ConeGeometry(0.26, 1.25, 7);
+  tailGeo.rotateX(Math.PI / 2);
+  var tailM = new THREE.Mesh(tailGeo, M.frog);
+  tailM.position.set(0, -0.05, 0.6);
+  tailM.rotation.x = 0.18;
+  tail.add(tailM);
+  for (var ts = 0; ts < 2; ts++) {
+    var tspike = new THREE.Mesh(spikeGeo, M.tongue);
+    tspike.scale.setScalar(0.75 - ts * 0.15);
+    tspike.position.set(0, 0.24 - ts * 0.12, 0.3 + ts * 0.4);
+    tail.add(tspike);
+  }
+
+  // stompy legs and tiny arms
   var legs = [];
   for (var lg = -1; lg <= 1; lg += 2) {
-    var thigh = box(0.24, 0.26, 0.54, M.frogDk);
-    thigh.position.set(lg * 0.48, 0.34, 0.34);
+    var thigh = box(0.34, 0.55, 0.5, M.frogDk);
+    thigh.position.set(lg * 0.4, 0.4, 0.15);
     squash.add(thigh);
-    var foot = box(0.32, 0.13, 0.4, M.frogDk);
-    foot.position.set(lg * 0.52, 0.11, 0.62);
+    var foot = box(0.4, 0.16, 0.6, M.frogDk);
+    foot.position.set(lg * 0.42, 0.08, 0.0);
     squash.add(foot);
     legs.push(thigh, foot);
 
-    var hand = box(0.24, 0.12, 0.3, M.frogDk);
-    hand.position.set(lg * 0.3, 0.1, -0.48);
-    squash.add(hand);
+    var arm = box(0.12, 0.12, 0.34, M.frogDk);
+    arm.position.set(lg * 0.4, 0.95, -0.62);
+    arm.rotation.x = 0.6;
+    squash.add(arm);
   }
 
-  // tongue — grows out of the mouth toward whatever it is catching
-  var tongueGeo = new THREE.BoxGeometry(0.11, 0.08, 1);
-  tongueGeo.translate(0, 0, -0.5);
-  var tongue = new THREE.Mesh(tongueGeo, M.tongue);
-  tongue.position.set(0, 0.5, -0.62);
-  tongue.visible = false;
-  squash.add(tongue);
+  // (kept so the egg-catching code stays simple: the jaw does the chomping)
+  var tongue = new THREE.Object3D();
   var tongueT = 0, tongueLen = 0;
 
   // ---------------------------------------------------------------- puffs
@@ -562,19 +675,18 @@ function boot() {
     return g;
   }
 
+  // a big pile of boulders blocking one track
+  var rockGeo = new THREE.DodecahedronGeometry(1, 0);
   function makeBuffer() {
     var g = new THREE.Group();
-    var post = box(2.6, 1.5, 0.7, M.ink);
-    post.position.y = 0.95;
-    g.add(post);
-    for (var i2 = 0; i2 < 4; i2++) {
-      var band = box(0.6, 1.1, 0.76, i2 % 2 === 0 ? M.red : M.cream);
-      band.position.set(-0.95 + i2 * 0.63, 1.05, 0);
-      g.add(band);
+    var spots = [[-0.6, 0.75, 0, 0.95], [0.65, 0.7, 0.1, 0.85], [0, 1.6, 0, 0.8], [0.1, 0.5, 0.7, 0.55]];
+    for (var i2 = 0; i2 < spots.length; i2++) {
+      var rk = new THREE.Mesh(rockGeo, M.stone);
+      rk.position.set(spots[i2][0], spots[i2][1], spots[i2][2]);
+      rk.scale.setScalar(spots[i2][3]);
+      rk.rotation.set(Math.random() * 3, Math.random() * 3, 0);
+      g.add(rk);
     }
-    var cap = box(2.8, 0.28, 0.9, M.red);
-    cap.position.y = 1.85;
-    g.add(cap);
     return g;
   }
 
@@ -612,16 +724,19 @@ function boot() {
   }
 
   // ---------------------------------------------------------------- flies
-  var flyCoreGeo = new THREE.SphereGeometry(0.17, 7, 6);
-  var flyGlowGeo = new THREE.SphereGeometry(0.34, 7, 6);
+  var flyCoreGeo = new THREE.SphereGeometry(0.2, 10, 8);
+  flyCoreGeo.scale(0.85, 1.2, 0.85);
+  var flyGlowGeo = new THREE.SphereGeometry(0.38, 8, 6);
   var flies = [];
 
   function spawnFlies(lane, kind) {
     var n = kind === 'arc' ? 7 : 8;
     for (var i5 = 0; i5 < n; i5++) {
       var f = new THREE.Group();
-      f.add(new THREE.Mesh(flyCoreGeo, M.fly));
-      f.add(new THREE.Mesh(flyGlowGeo, M.glow));
+      var eg = M.eggs[Math.floor(Math.random() * M.eggs.length)];
+      f.add(new THREE.Mesh(flyCoreGeo, eg.core));
+      f.add(new THREE.Mesh(flyGlowGeo, eg.glow));
+      f.userData.hex = eg.hex;
       var y;
       if (kind === 'arc') y = 0.75 + Math.sin((i5 / (n - 1)) * Math.PI) * 1.25;
       else if (kind === 'low') y = 0.5;
@@ -779,11 +894,11 @@ function boot() {
   function moveLane(dir) {
     if (state !== 'running') return;
     var next = Math.max(0, Math.min(2, lane + dir));
-    if (next !== lane) { lane = next; if (py < 0.05) puff(laneX, 0.2, 0.3, 1.1, 0xC9BFA6); }
+    if (next !== lane) { lane = next; if (py < 0.05) puff(laneX, 0.2, 0.3, 1.1, 0xB9A8E0); }
   }
   function hop() {
     if (state !== 'running') return;
-    if (hops === 0) { vy = HOP_V; hops = 1; puff(frog.position.x, 0.15, 0.4, 1.4, 0xC9BFA6); }
+    if (hops === 0) { vy = HOP_V; hops = 1; puff(frog.position.x, 0.15, 0.4, 1.4, 0xB9A8E0); }
     else if (hops === 1) { vy = HOP2_V; hops = 2; puff(frog.position.x, py + 0.4, 0.2, 0.8, 0xE8E2CE); }
     flat = false; flatT = 0;
   }
@@ -930,7 +1045,7 @@ function boot() {
           Math.abs(fl.position.z) < 1.9 &&
           Math.abs(fl.position.x - laneX) < 1.5 &&
           Math.abs(fl.position.y - (0.5 + py)) < 0.95) {
-        // tongue snaps out to where the fly is
+        // chomp! the jaw snaps shut on the egg
         var dy = fl.position.y - (frog.position.y + 0.5);
         var dz = Math.max(0.7, -fl.position.z + 0.7);
         tongueLen = Math.min(2.4, Math.sqrt(dy * dy + dz * dz));
@@ -938,6 +1053,9 @@ function boot() {
         tongue.visible = true;
         tongueT = 0.2;
 
+        for (var sp2 = 0; sp2 < 5; sp2++) {
+          puff(fl.position.x, fl.position.y, fl.position.z, 1.5 + Math.random() * 1.5, fl.userData.hex);
+        }
         scene.remove(fl);
         flies.splice(f1, 1);
         flyCount += combo;
@@ -957,8 +1075,8 @@ function boot() {
     if (tongueT > 0) {
       tongueT -= dt;
       var prog = Math.max(0, tongueT) / 0.2;
-      tongue.scale.z = Math.sin(prog * Math.PI) * tongueLen;
-      if (tongueT <= 0) tongue.visible = false;
+      jaw.rotation.x = Math.sin(prog * Math.PI) * 0.7;
+      if (tongueT <= 0) jaw.rotation.x = 0;
     }
 
     // ---- spawning
@@ -969,6 +1087,11 @@ function boot() {
     }
 
     // ---- Jamie
+    tail.rotation.y = Math.sin(clock * (7 + speed * 0.1)) * 0.35;
+    head.rotation.z = Math.sin(clock * 3.5) * 0.05;
+    starMat.opacity = 0.75 + Math.sin(clock * 2.3) * 0.25;
+    M.lava.color.setHSL(0.07 + Math.sin(clock * 3) * 0.02, 1, 0.56);
+
     laneX += (LANE_X[lane] - laneX) * Math.min(1, dt * 12);
     frog.position.x = laneX;
 
@@ -978,7 +1101,7 @@ function boot() {
       py += vy * dt;
       if (py <= 0) {
         py = 0;
-        if (wasAir && vy < -3) puff(laneX, 0.12, 0.35, 1.0, 0xC9BFA6);
+        if (wasAir && vy < -3) puff(laneX, 0.12, 0.35, 1.0, 0xB9A8E0);
         vy = 0; hops = 0;
       }
     }
@@ -1038,8 +1161,8 @@ function boot() {
 
         if (ob2.type === 'train') {
           if (oz > ob2.tail - 1.0 && oz < 3.0 && Math.abs(ob2.mesh.position.x - laneX) < railGap) {
-            crash(ob2.mesh.userData.express ? 'The express got there first' : 'Caught by the down train',
-                  'Headlamps mean move');
+            crash(ob2.mesh.userData.express ? 'Zoomed by the express!' : 'Bonked by a choo-choo!',
+                  'Bright lights mean move tracks');
             break;
           }
           continue;
@@ -1048,12 +1171,12 @@ function boot() {
         if (oz < -1.9 || oz > 1.5) continue;
 
         if (ob2.type === 'barrier') {
-          if (!flat) { crash('Clipped the crossing barrier', 'Flatten with down'); break; }
+          if (!flat) { crash('Bumped the barrier!', 'Press down to duck'); break; }
           continue;
         }
         if (Math.abs(ob2.mesh.position.x - laneX) > railGap) continue;
-        if (ob2.type === 'buffer') { crash('Ran into the buffers', 'Change tracks in time'); break; }
-        if (ob2.type === 'pile' && py < 0.8) { crash('Tripped on the sleepers', 'That one wanted a hop'); break; }
+        if (ob2.type === 'buffer') { crash('Crashed into the boulders!', 'Stomp to another track'); break; }
+        if (ob2.type === 'pile' && py < 0.8) { crash('Tripped over the logs!', 'Jump over those'); break; }
       }
     }
 
