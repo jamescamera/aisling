@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Jamie's Dino Dash</title>
+<title>Jamie's Doggy Dash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -84,9 +84,9 @@
     box-shadow:0 10px 0 #2E8C3F, 0 0 40px rgba(91,209,110,.35);
     transform:rotate(-2deg);
   }
-  .plate .dino-emoji{font-size:44px;line-height:1;margin-bottom:4px;display:inline-block;animation:bob 1.2s ease-in-out infinite}
+  .plate .hero-emoji{font-size:44px;line-height:1;margin-bottom:4px;display:inline-block;animation:bob 1.2s ease-in-out infinite}
   @keyframes bob{50%{transform:translateY(-6px) rotate(6deg)}}
-  @media (prefers-reduced-motion: reduce){.plate .dino-emoji{animation:none}}
+  @media (prefers-reduced-motion: reduce){.plate .hero-emoji{animation:none}}
   .plate h1{
     font-family:"Fredoka",system-ui,sans-serif;
     font-weight:700;font-size:clamp(30px,9.4vw,58px);line-height:.95;
@@ -148,12 +148,12 @@
 
 <div id="hud">
   <div class="readout" id="dist">
-    <div class="label">Miles stomped</div>
+    <div class="label">Miles zoomed</div>
     <div class="value" id="distVal">0.0</div>
   </div>
   <div class="stack">
     <div class="readout" id="flies">
-      <div class="label">Eggs found</div>
+      <div class="label">Balls caught</div>
       <div class="value" id="flyVal">0</div>
       <div id="combo">&times;1</div>
     </div>
@@ -166,18 +166,18 @@
 
 <div class="screen" id="titleScreen">
   <div class="plate">
-    <div class="dino-emoji" aria-hidden="true">&#x1F996;</div>
-    <h1><em>Jamie's</em><br><span>Dino</span> Dash</h1>
-    <div class="sub">One dino &middot; three tracks</div>
+    <div class="hero-emoji" aria-hidden="true">&#x1F429;</div>
+    <h1><em>Jamie's</em><br><span>Doggy</span> Dash</h1>
+    <div class="sub">One dog &middot; three starry tracks</div>
   </div>
   <div class="rules">
-    <div><b>&larr; &rarr;</b> stomp between tracks</div>
+    <div><b>&larr; &rarr;</b> dash between tracks</div>
     <div><b>&uarr;</b> jump &mdash; press again in mid-air for a super jump</div>
     <div><b>&darr;</b> duck under the crossing barriers</div>
     <div>Bright lights mean a train is coming. Get off that track!</div>
-    <div>Gobble up the glowing <b>dino eggs</b> &mdash; they show the safe way</div>
+    <div>Catch the glowing <b>balls</b> &mdash; they show the safe way</div>
   </div>
-  <button id="startBtn">Let's stomp!</button>
+  <button id="startBtn">Let's dash!</button>
   <div class="keys">Or swipe &mdash; left, right, up, down</div>
   <a class="home" href="../">&larr; All games</a>
 </div>
@@ -187,11 +187,11 @@
     <div class="term" id="finalTerm">Jamie took a tumble</div>
     <hr>
     <div class="row"><span>Miles</span><span id="finalVal">0.0</span></div>
-    <div class="row" style="margin-top:8px"><span>Eggs</span><span id="finalFlies">0</span></div>
+    <div class="row" style="margin-top:8px"><span>Balls</span><span id="finalFlies">0</span></div>
     <div class="row" style="margin-top:8px"><span>Best</span><span id="finalBest">0.0</span></div>
     <div class="note" id="finalNote">&nbsp;</div>
   </div>
-  <button id="againBtn">Stomp again!</button>
+  <button id="againBtn">Dash again!</button>
   <div class="keys">Space to go again</div>
   <a class="home" href="../">&larr; All games</a>
 </div>
@@ -254,10 +254,10 @@ function boot() {
     wood:   0x8A5E3A,
     leaf:   0x3FC46E,
     green:  0x1FB5AE,
-    frog:   0x5BD16E,
-    frogDk: 0x2E9C48,
-    belly:  0xF8E9A6,
-    tongue: 0xFF9A3D,
+    frog:   0xF7F5EE,
+    frogDk: 0xE2DDD0,
+    belly:  0xFFFFFF,
+    tongue: 0xFF7A9A,
     cap:    0xFF7EB6
   };
 
@@ -347,7 +347,7 @@ function boot() {
     eye:    new THREE.MeshBasicMaterial({ color: 0xFDF7E4 }),
     pupil:  new THREE.MeshBasicMaterial({ color: 0x191921 }),
     lamp:   new THREE.MeshBasicMaterial({ color: 0xFFE9A8 }),
-    eggs:   [0xFF7EB6, 0xFFD23F, 0x4FE3F0, 0xB58CFF].map(function (c) {
+    balls:  [0xFF7EB6, 0xFFD23F, 0x4FE3F0, 0xB58CFF].map(function (c) {
               return {
                 core: new THREE.MeshBasicMaterial({ color: c }),
                 glow: new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.3 }),
@@ -490,108 +490,96 @@ function boot() {
   var squash = new THREE.Group();   // squash-and-stretch lives here
   frog.add(squash);
 
-  // body
-  var torso = ball(0.55, M.frog);
-  torso.scale.set(1.0, 0.9, 1.35);
-  torso.position.y = 0.85;
+  // fluffy white body
+  var torso = ball(0.5, M.frog);
+  torso.scale.set(0.95, 0.85, 1.45);
+  torso.position.y = 0.78;
   squash.add(torso);
-
-  var belly = ball(0.45, M.belly);
-  belly.scale.set(0.85, 0.75, 1.1);
-  belly.position.set(0, 0.72, -0.12);
-  squash.add(belly);
-
-  var neck = ball(0.3, M.frog);
-  neck.scale.set(1, 1.35, 1);
-  neck.position.set(0, 1.3, -0.55);
-  squash.add(neck);
-
-  // head, with a jaw that chomps eggs
-  var head = new THREE.Group();
-  head.position.set(0, 1.68, -0.78);
-  squash.add(head);
-  var skull = box(0.62, 0.46, 0.8, M.frog);
-  head.add(skull);
-  var brow = box(0.66, 0.1, 0.3, M.frogDk);
-  brow.position.set(0, 0.25, 0.12);
-  head.add(brow);
-  for (var th = -1; th <= 1; th += 2) {
-    for (var tt = 0; tt < 3; tt++) {
-      var tooth = box(0.07, 0.1, 0.07, M.eye);
-      tooth.position.set(th * 0.22, -0.26, -0.32 + tt * 0.15);
-      head.add(tooth);
-    }
-    var cheek = ball(0.08, M.cap);
-    cheek.scale.set(0.4, 0.8, 1);
-    cheek.position.set(th * 0.31, -0.05, -0.05);
-    head.add(cheek);
-    var nostril = box(0.06, 0.04, 0.04, M.pupil);
-    nostril.position.set(th * 0.12, 0.12, -0.41);
-    head.add(nostril);
+  for (var fl2 = 0; fl2 < 3; fl2++) {
+    var fluff = ball(0.24, M.belly);
+    fluff.position.set((fl2 - 1) * 0.22, 1.08, 0.05 + (fl2 % 2) * 0.2);
+    squash.add(fluff);
   }
-  var jaw = new THREE.Group();
-  jaw.position.set(0, -0.22, 0.28);
-  head.add(jaw);
-  var jawBone = box(0.56, 0.14, 0.7, M.belly);
-  jawBone.position.set(0, -0.04, -0.36);
-  jaw.add(jawBone);
 
+  // glowing teal collar with a gold tag
+  var collarP = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.06, 6, 16),
+    new THREE.MeshBasicMaterial({ color: 0x4FE3F0 }));
+  collarP.rotation.x = Math.PI / 2 - 0.5;
+  collarP.position.set(0, 1.08, -0.55);
+  squash.add(collarP);
+  var tag = ball(0.07, new THREE.MeshBasicMaterial({ color: 0xFFD23F }));
+  tag.position.set(0, 0.86, -0.72);
+  squash.add(tag);
+
+  // head with a happy tongue and soft ears
+  var head = new THREE.Group();
+  head.position.set(0, 1.35, -0.72);
+  squash.add(head);
+  head.add(ball(0.38, M.frog));
+  var topFluff = ball(0.2, M.belly);
+  topFluff.position.set(0, 0.32, 0.02);
+  head.add(topFluff);
+  var snout = box(0.32, 0.24, 0.3, M.belly);
+  snout.position.set(0, -0.1, -0.34);
+  head.add(snout);
+  var noseP = ball(0.08, M.pupil);
+  noseP.position.set(0, 0, -0.5);
+  head.add(noseP);
+  var tongueP = box(0.13, 0.03, 0.2, M.tongue);
+  tongueP.position.set(0.04, -0.24, -0.42);
+  tongueP.rotation.x = 0.5;
+  head.add(tongueP);
   var eyes = [];
   for (var e = -1; e <= 1; e += 2) {
-    var eyeball = ball(0.14, M.eye);
-    eyeball.position.set(e * 0.26, 0.2, 0.05);
+    var eyeball = ball(0.09, M.eye);
+    eyeball.position.set(e * 0.15, 0.1, -0.31);
     head.add(eyeball);
-    var pupil = ball(0.075, M.pupil);
-    pupil.position.set(e * 0.31, 0.22, -0.02);
+    var pupil = ball(0.06, M.pupil);
+    pupil.position.set(e * 0.16, 0.1, -0.38);
     head.add(pupil);
     eyes.push(eyeball, pupil);
+    var blush = ball(0.06, M.cap);
+    blush.scale.set(1, 0.6, 0.4);
+    blush.position.set(e * 0.25, -0.06, -0.28);
+    head.add(blush);
+  }
+  var jaw = new THREE.Group();   // the ears: they flap when a ball is caught
+  jaw.position.set(0, 0.25, 0);
+  head.add(jaw);
+  for (var ea = -1; ea <= 1; ea += 2) {
+    var earP = box(0.15, 0.42, 0.26, M.frogDk);
+    earP.geometry.translate(0, -0.2, 0);
+    earP.position.set(ea * 0.33, 0, 0.02);
+    earP.rotation.z = ea * 0.3;
+    jaw.add(earP);
   }
 
-  // orange spikes down the back
-  var spikeGeo = new THREE.ConeGeometry(0.16, 0.42, 5);
-  var spikeAt = [[1.38, -0.32], [1.42, -0.02], [1.36, 0.3], [1.2, 0.6]];
-  for (var sk = 0; sk < spikeAt.length; sk++) {
-    var spike = new THREE.Mesh(spikeGeo, M.tongue);
-    spike.position.set(0, spikeAt[sk][0], spikeAt[sk][1]);
-    squash.add(spike);
-  }
-
-  // waggly tail
+  // fluffy waggy tail
   var tail = new THREE.Group();
-  tail.position.set(0, 0.85, 0.6);
+  tail.position.set(0, 0.95, 0.66);
   squash.add(tail);
-  tail.rotation.x = -0.25;
-  var tailGeo = new THREE.ConeGeometry(0.26, 1.25, 7);
-  tailGeo.rotateX(Math.PI / 2);
-  var tailM = new THREE.Mesh(tailGeo, M.frog);
-  tailM.position.set(0, -0.05, 0.6);
-  tailM.rotation.x = 0.18;
+  var tailM = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.5, 6), M.frog);
+  tailM.position.set(0, 0.2, 0.1);
+  tailM.rotation.x = -0.6;
   tail.add(tailM);
-  for (var ts = 0; ts < 2; ts++) {
-    var tspike = new THREE.Mesh(spikeGeo, M.tongue);
-    tspike.scale.setScalar(0.75 - ts * 0.15);
-    tspike.position.set(0, 0.24 - ts * 0.12, 0.3 + ts * 0.4);
-    tail.add(tspike);
-  }
+  var tailTip = ball(0.15, M.belly);
+  tailTip.position.set(0, 0.44, 0.27);
+  tail.add(tailTip);
 
-  // stompy legs and tiny arms
+  // four legs with fluffy paws
   var legs = [];
-  for (var lg = -1; lg <= 1; lg += 2) {
-    var thigh = box(0.34, 0.55, 0.5, M.frogDk);
-    thigh.position.set(lg * 0.4, 0.4, 0.15);
-    squash.add(thigh);
-    var foot = box(0.4, 0.16, 0.6, M.frogDk);
-    foot.position.set(lg * 0.42, 0.08, 0.0);
-    squash.add(foot);
-    legs.push(thigh, foot);
-
-    var arm = box(0.12, 0.12, 0.34, M.frogDk);
-    arm.position.set(lg * 0.4, 0.95, -0.62);
-    arm.rotation.x = 0.6;
-    squash.add(arm);
+  var legAt = [[-0.3, -0.42], [0.3, -0.42], [-0.3, 0.42], [0.3, 0.42]];
+  for (var lg = 0; lg < legAt.length; lg++) {
+    var legP = box(0.2, 0.5, 0.22, M.frog);
+    legP.position.set(legAt[lg][0], 0.32, legAt[lg][1]);
+    squash.add(legP);
+    var paw = box(0.26, 0.13, 0.3, M.frogDk);
+    paw.position.set(legAt[lg][0], 0.06, legAt[lg][1] - 0.04);
+    squash.add(paw);
+    legs.push(legP, paw);
   }
 
-  // (kept so the egg-catching code stays simple: the jaw does the chomping)
+  // (kept so the catching code stays simple: the ears flap instead)
   var tongue = new THREE.Object3D();
   var tongueT = 0, tongueLen = 0;
 
@@ -728,8 +716,7 @@ function boot() {
   }
 
   // ---------------------------------------------------------------- flies
-  var flyCoreGeo = new THREE.SphereGeometry(0.2, 10, 8);
-  flyCoreGeo.scale(0.85, 1.2, 0.85);
+  var flyCoreGeo = new THREE.SphereGeometry(0.2, 12, 10);
   var flyGlowGeo = new THREE.SphereGeometry(0.38, 8, 6);
   var flies = [];
 
@@ -737,7 +724,7 @@ function boot() {
     var n = kind === 'arc' ? 7 : 8;
     for (var i5 = 0; i5 < n; i5++) {
       var f = new THREE.Group();
-      var eg = M.eggs[Math.floor(Math.random() * M.eggs.length)];
+      var eg = M.balls[Math.floor(Math.random() * M.balls.length)];
       f.add(new THREE.Mesh(flyCoreGeo, eg.core));
       f.add(new THREE.Mesh(flyGlowGeo, eg.glow));
       f.userData.hex = eg.hex;
@@ -1049,7 +1036,7 @@ function boot() {
           Math.abs(fl.position.z) < 1.9 &&
           Math.abs(fl.position.x - laneX) < 1.5 &&
           Math.abs(fl.position.y - (0.5 + py)) < 0.95) {
-        // chomp! the jaw snaps shut on the egg
+        // got it! ears flap as the ball is caught
         var dy = fl.position.y - (frog.position.y + 0.5);
         var dz = Math.max(0.7, -fl.position.z + 0.7);
         tongueLen = Math.min(2.4, Math.sqrt(dy * dy + dz * dz));
@@ -1079,7 +1066,7 @@ function boot() {
     if (tongueT > 0) {
       tongueT -= dt;
       var prog = Math.max(0, tongueT) / 0.2;
-      jaw.rotation.x = Math.sin(prog * Math.PI) * 0.7;
+      jaw.rotation.x = -Math.sin(prog * Math.PI) * 0.6;
       if (tongueT <= 0) jaw.rotation.x = 0;
     }
 
@@ -1091,7 +1078,7 @@ function boot() {
     }
 
     // ---- Jamie
-    tail.rotation.y = Math.sin(clock * (7 + speed * 0.1)) * 0.35;
+    tail.rotation.y = Math.sin(clock * (14 + speed * 0.2)) * 0.6;
     head.rotation.z = Math.sin(clock * 3.5) * 0.05;
     starMat.opacity = 0.75 + Math.sin(clock * 2.3) * 0.25;
     M.lava.color.setHSL(0.07 + Math.sin(clock * 3) * 0.02, 1, 0.56);
@@ -1179,7 +1166,7 @@ function boot() {
           continue;
         }
         if (Math.abs(ob2.mesh.position.x - laneX) > railGap) continue;
-        if (ob2.type === 'buffer') { crash('Crashed into the boulders!', 'Stomp to another track'); break; }
+        if (ob2.type === 'buffer') { crash('Crashed into the boulders!', 'Dash to another track'); break; }
         if (ob2.type === 'pile' && py < 0.8) { crash('Tripped over the logs!', 'Jump over those'); break; }
       }
     }
