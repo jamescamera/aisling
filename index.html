@@ -30,8 +30,8 @@
   .hint{color:var(--muted);font-size:16px;text-align:center;margin-top:-14px}
 
   .games{
-    width:100%;max-width:980px;
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;
+    width:100%;max-width:1120px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;
   }
   .card{
     display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;
@@ -46,6 +46,7 @@
   .pic{font-size:72px;line-height:1;animation:bob 1.6s ease-in-out infinite}
   .card:nth-child(2) .pic{animation-delay:.25s}
   .card:nth-child(3) .pic{animation-delay:.5s}
+  .card:nth-child(4) .pic{animation-delay:.75s}
   @keyframes bob{50%{transform:translateY(-8px) rotate(5deg)}}
   .who{font-family:"Fredoka",system-ui,sans-serif;font-weight:700;font-size:34px;line-height:1;color:var(--name)}
   .what{font-family:"Fredoka",system-ui,sans-serif;font-weight:600;font-size:22px}
@@ -57,6 +58,7 @@
 
   .aisling{--card:#22301F;--edge:#6FA84A;--shadow:#3F6A2A;--name:#9BD873;--btn:#6FA84A;--btnText:#fff}
   .jamie  {--card:#1B1536;--edge:#5BD16E;--shadow:#2E8C3F;--name:#FFD23F;--btn:#FFD23F;--btnText:#1B1536}
+  .reuben {--card:#0E3B5C;--edge:#FFB347;--shadow:#D9822B;--name:#FFD23F;--btn:#FFB347;--btnText:#0E3B5C}
   .lucia  {--card:#0D1030;--edge:#9D8CFF;--shadow:#5B4BD1;--name:#FF8FC8;--btn:#9D8CFF;--btnText:#0D1030}
 
   @media (prefers-reduced-motion: reduce){
@@ -89,6 +91,13 @@
       <div class="who">Lucia</div>
       <div class="what">Lucia's Space Hop</div>
       <div class="blurb">Bounce a space bunny across the moon and catch shining stars.</div>
+      <div class="go">Play!</div>
+    </a>
+    <a class="card reuben" href="reuben/">
+      <div class="pic" aria-hidden="true">&#x1F436;</div>
+      <div class="who">Reuben</div>
+      <div class="what">Reuben's Beach Run</div>
+      <div class="blurb">Race a puppy along the seaside, dodge sandcastles and crabs, and fetch bones.</div>
       <div class="go">Play!</div>
     </a>
   </main>
